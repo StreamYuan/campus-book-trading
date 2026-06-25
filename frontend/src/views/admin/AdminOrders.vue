@@ -1,5 +1,6 @@
 <template>
   <div class="admin-orders-page">
+    <AdminNav />
     <div class="page-card">
       <h2 class="page-title">订单管理</h2>
       <div class="filter-bar">
@@ -63,6 +64,7 @@
 import { ref, onMounted } from 'vue'
 import { adminGetOrderList } from '@/api'
 import { getBookCoverUrl } from '@/utils/image'
+import AdminNav from '@/components/AdminNav.vue'
 
 const loading = ref(false)
 const orderList = ref([])
@@ -113,16 +115,20 @@ onMounted(() => {
 }
 
 .page-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .page-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
+  font-size: 24px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 20px;
 }
 

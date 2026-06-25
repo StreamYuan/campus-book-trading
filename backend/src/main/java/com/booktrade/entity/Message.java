@@ -7,7 +7,7 @@ import lombok.Data;
 import java.time.LocalDateTime;
 
 @Data
-@TableName("tb_message")
+@TableName("message")
 public class Message {
 
     @TableId(type = IdType.AUTO)

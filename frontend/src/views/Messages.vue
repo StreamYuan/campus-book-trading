@@ -62,17 +62,29 @@
             </div>
             <el-empty v-if="!chatLoading && chatMessages.length === 0" description="暂无消息，发送第一条消息吧" />
           </div>
-          <div class="chat-input">
-            <el-input
-              v-model="chatInput"
-              type="textarea"
-              :rows="2"
-              placeholder="输入消息..."
-              @keyup.enter.exact="sendChatMessage"
-            />
-            <el-button type="primary" @click="sendChatMessage" :loading="sendLoading">
-              发送
-            </el-button>
+          <div class="chat-input-area">
+            <div class="quick-replies" v-if="activePartnerId">
+              <span class="quick-reply-label">快捷提问：</span>
+              <span
+                v-for="(q, idx) in quickReplies"
+                :key="idx"
+                class="quick-reply-chip"
+                @click="sendQuickReply(q)"
+              >{{ q }}</span>
+            </div>
+            <div class="chat-input-row">
+              <el-input
+                v-model="chatInput"
+                placeholder="输入消息..."
+                @keyup.enter="handleSend"
+                :disabled="sendLoading"
+                class="chat-text-input"
+              />
+              <button class="send-btn" @click="handleSend" :disabled="sendLoading || !chatInput.trim()">
+                <span v-if="!sendLoading">发送</span>
+                <span v-else>...</span>
+              </button>
+            </div>
           </div>
         </div>
         <div class="chat-panel chat-placeholder" v-else>
@@ -130,13 +142,14 @@
 
 <script setup>
 import { ref, computed, onMounted, onUnmounted, nextTick, watch } from 'vue'
-import { useRouter } from 'vue-router'
+import { useRouter, useRoute } from 'vue-router'
 import { useStore } from 'vuex'
 import { Edit, Bell } from '@element-plus/icons-vue'
 import { ElMessage } from 'element-plus'
 import { getConversations, getChatMessages, getNotifications, sendMessage, readMessage } from '@/api'
 
 const router = useRouter()
+const route = useRoute()
 const store = useStore()
 
 const activeTab = ref('chat')
@@ -155,6 +168,14 @@ const newChatVisible = ref(false)
 const newChatForm = ref({ username: '', content: '' })
 
 const currentUserId = computed(() => store.getters.userId)
+
+const quickReplies = [
+  '你好，这本书还有吗？',
+  '可以便宜一点吗？',
+  '书有几成新？有笔记吗？',
+  '在哪里交易？可以校内面交吗？',
+  '什么时候方便交易？'
+]
 
 let pollTimer = null
 
@@ -207,7 +228,7 @@ function openChat(conv) {
   fetchChatMessages()
 }
 
-async function sendChatMessage() {
+async function handleSend() {
   const content = chatInput.value.trim()
   if (!content || !activePartnerId.value) return
   sendLoading.value = true
@@ -221,6 +242,11 @@ async function sendChatMessage() {
   } finally {
     sendLoading.value = false
   }
+}
+
+function sendQuickReply(text) {
+  chatInput.value = text
+  handleSend()
 }
 
 async function handleNewChatSend() {
@@ -300,9 +326,29 @@ watch(activeTab, (val) => {
   }
 })
 
-onMounted(() => {
-  fetchConversations()
+onMounted(async () => {
+  await fetchConversations()
   startPolling()
+
+  const targetUserId = route.query.userId
+  const targetUsername = route.query.username
+  if (targetUserId && targetUsername) {
+    const existing = conversations.value.find(c => c.partnerId === Number(targetUserId))
+    if (existing) {
+      openChat(existing)
+    } else {
+      activePartnerId.value = Number(targetUserId)
+      activePartner.value = {
+        partnerId: Number(targetUserId),
+        partnerUsername: targetUsername,
+        partnerAvatar: null,
+        lastContent: '',
+        lastTime: null,
+        unreadCount: 0
+      }
+      await fetchChatMessages()
+    }
+  }
 })
 
 onUnmounted(() => {
@@ -317,9 +363,11 @@ onUnmounted(() => {
 }
 
 .messages-card {
-  background: #fff;
-  border-radius: 12px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
   overflow: hidden;
   height: calc(100vh - 160px);
   display: flex;
@@ -493,16 +541,78 @@ onUnmounted(() => {
   color: #fff;
 }
 
-.chat-input {
-  display: flex;
-  gap: 12px;
+.chat-input-area {
   padding: 12px 20px;
-  border-top: 1px solid #ebeef5;
-  align-items: flex-end;
+  border-top: 1px solid var(--border-color);
 }
 
-.chat-input .el-textarea {
+.quick-replies {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin-bottom: 10px;
+}
+
+.quick-reply-label {
+  font-size: 12px;
+  color: var(--text-muted);
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.quick-reply-chip {
+  display: inline-block;
+  padding: 4px 12px;
+  background: var(--purple-bg);
+  color: var(--purple);
+  border-radius: 16px;
+  font-size: 12px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  border: 1px solid transparent;
+}
+
+.quick-reply-chip:hover {
+  background: var(--gradient-pink-purple);
+  color: #fff;
+  transform: translateY(-1px);
+  box-shadow: var(--shadow-pink);
+}
+
+.chat-input-row {
+  display: flex;
+  gap: 10px;
+  align-items: center;
+}
+
+.chat-text-input {
   flex: 1;
+}
+
+.send-btn {
+  padding: 10px 24px;
+  background: var(--gradient-pink-purple);
+  color: #fff;
+  border: none;
+  border-radius: 12px;
+  font-size: 14px;
+  font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: var(--shadow-pink);
+  white-space: nowrap;
+}
+
+.send-btn:hover:not(:disabled) {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 20px rgba(255, 107, 157, 0.35);
+}
+
+.send-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }
 
 .notifications-panel {

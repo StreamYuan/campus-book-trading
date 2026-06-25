@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 分类实体
  */
 @Data
-@TableName("tb_category")
+@TableName("category")
 public class Category {
 
     @TableId(type = IdType.AUTO)

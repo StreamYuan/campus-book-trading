@@ -49,7 +49,10 @@ public class SecurityConfig {
                                 "/api/category/**",
                                 "/api/comment/book/**",
                                 "/api/image/**",
-                                "/api/file/**"
+                        "/api/file/**",
+                        "/api/social/wanted/list",
+                        "/api/payment/qrcode/**",
+                        "/api/payment/callback"
                         ).permitAll()
                         .requestMatchers("/api/admin/**").hasRole("ADMIN")
                         .anyRequest().authenticated()

@@ -38,13 +38,13 @@ public class OrderController {
      */
     @GetMapping("/my")
     public ResultVO<PageVO<OrderVO>> getMyOrders(@RequestHeader("Authorization") String authHeader,
-                                                  @RequestParam(required = false) Integer role,
                                                   @RequestParam(required = false) Integer status,
+                                                  @RequestParam(required = false) String role,
                                                   @RequestParam(defaultValue = "1") Integer page,
                                                   @RequestParam(defaultValue = "10") Integer size) {
         var token = authHeader.replace("Bearer ", "");
         var userId = jwtUtil.getUserIdFromToken(token);
-        var orderPage = orderService.getMyOrders(userId, status, page, size);
+        var orderPage = orderService.getMyOrders(userId, status, role, page, size);
         var pageVO = new PageVO<>(orderPage.getTotal(), orderPage.getPages(), orderPage.getCurrent(), orderPage.getSize(), orderPage.getRecords());
         return ResultVO.success(pageVO);
     }

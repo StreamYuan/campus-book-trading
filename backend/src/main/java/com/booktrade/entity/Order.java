@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 订单实体
  */
 @Data
-@TableName("tb_order")
+@TableName("`order`")
 public class Order {
 
     @TableId(type = IdType.AUTO)

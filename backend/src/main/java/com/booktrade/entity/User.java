@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 用户实体
  */
 @Data
-@TableName("tb_user")
+@TableName("`user`")
 public class User {
 
     @TableId(type = IdType.AUTO)

@@ -1,7 +1,16 @@
 <template>
   <div class="admin-books-page">
+    <AdminNav />
     <div class="page-card">
       <h2 class="page-title">图书审核</h2>
+      <div class="filter-bar">
+        <el-select v-model="statusFilter" placeholder="按状态筛选" clearable style="width: 160px" @change="handleFilter">
+          <el-option label="待审核" :value="0" />
+          <el-option label="已上架" :value="1" />
+          <el-option label="已售出" :value="2" />
+          <el-option label="已下架" :value="3" />
+        </el-select>
+      </div>
       <el-table :data="bookList" v-loading="loading" border stripe style="width: 100%">
         <el-table-column label="封面" width="80">
           <template #default="{ row }">
@@ -53,12 +62,14 @@ import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminGetBookList, adminAuditBook } from '@/api'
 import { getBookCoverUrl } from '@/utils/image'
+import AdminNav from '@/components/AdminNav.vue'
 
 const loading = ref(false)
 const bookList = ref([])
 const total = ref(0)
 const page = ref(1)
 const pageSize = ref(10)
+const statusFilter = ref('')
 
 function getStatusType(status) {
   const map = { 0: 'warning', 1: 'success', 2: 'danger', 3: 'info' }
@@ -73,7 +84,9 @@ function getStatusText(status) {
 async function fetchBooks() {
   loading.value = true
   try {
-    const res = await adminGetBookList({ page: page.value, size: pageSize.value })
+    const params = { page: page.value, size: pageSize.value }
+    if (statusFilter.value !== '' && statusFilter.value !== null) params.status = statusFilter.value
+    const res = await adminGetBookList(params)
     bookList.value = res.data.records || []
     total.value = res.data.total || 0
   } catch (error) {
@@ -81,6 +94,11 @@ async function fetchBooks() {
   } finally {
     loading.value = false
   }
+}
+
+function handleFilter() {
+  page.value = 1
+  fetchBooks()
 }
 
 async function handleAudit(row, status) {
@@ -112,30 +130,33 @@ onMounted(() => {
 }
 
 .page-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .page-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
+  font-size: 24px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 20px;
 }
 
+.filter-bar {
+  margin-bottom: 16px;
+}
 .book-cover-thumb {
-  width: 45px;
-  height: 60px;
+  width: 45px; height: 60px;
   object-fit: cover;
-  border-radius: 4px;
+  border-radius: 8px;
 }
 
-.price-text {
-  color: #f56c6c;
-  font-weight: 600;
-}
+.price-text { font-weight: 700; background: var(--gradient-pink-purple); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
 
 .audited-text {
   color: #c0c4cc;

@@ -11,7 +11,7 @@ public interface OrderService {
 
     OrderVO createOrder(Long userId, OrderCreateDTO dto);
 
-    Page<OrderVO> getMyOrders(Long userId, Integer status, Integer page, Integer size);
+    Page<OrderVO> getMyOrders(Long userId, Integer status, String role, Integer page, Integer size);
 
     void pay(Long userId, Long orderId);
 

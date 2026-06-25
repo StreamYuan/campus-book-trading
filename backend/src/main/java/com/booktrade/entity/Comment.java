@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 评论实体
  */
 @Data
-@TableName("tb_comment")
+@TableName("comment")
 public class Comment {
 
     @TableId(type = IdType.AUTO)

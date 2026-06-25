@@ -54,19 +54,22 @@ public class OrderServiceImpl implements OrderService {
         order.setUpdateTime(LocalDateTime.now());
         orderMapper.insert(order);
 
-        // 更新图书状态为已售出
-        book.setStatus(2);
-        book.setUpdateTime(LocalDateTime.now());
-        bookMapper.updateById(book);
-
         return convertToOrderVO(order);
     }
 
     @Override
-    public Page<OrderVO> getMyOrders(Long userId, Integer status, Integer page, Integer size) {
-        var queryWrapper = new LambdaQueryWrapper<Order>()
-                .and(w -> w.eq(Order::getBuyerId, userId).or().eq(Order::getSellerId, userId))
-                .orderByDesc(Order::getCreateTime);
+    public Page<OrderVO> getMyOrders(Long userId, Integer status, String role, Integer page, Integer size) {
+        var queryWrapper = new LambdaQueryWrapper<Order>();
+
+        if ("buyer".equals(role)) {
+            queryWrapper.eq(Order::getBuyerId, userId);
+        } else if ("seller".equals(role)) {
+            queryWrapper.eq(Order::getSellerId, userId);
+        } else {
+            queryWrapper.and(w -> w.eq(Order::getBuyerId, userId).or().eq(Order::getSellerId, userId));
+        }
+
+        queryWrapper.orderByDesc(Order::getCreateTime);
 
         if (status != null) {
             queryWrapper.eq(Order::getStatus, status);
@@ -97,6 +100,12 @@ public class OrderServiceImpl implements OrderService {
         orderMapper.updateById(order);
 
         var book = bookMapper.selectById(order.getBookId());
+        if (book != null && book.getStatus() == 1) {
+            book.setStatus(2);
+            book.setUpdateTime(LocalDateTime.now());
+            bookMapper.updateById(book);
+        }
+
         var bookName = book != null ? book.getBookName() : "未知图书";
         messageService.sendSystemNotification(order.getSellerId(),
                 "订单已付款", "您的图书《" + bookName + "》已被购买，订单号：" + order.getOrderNo() + "，请尽快发货。", order.getId());

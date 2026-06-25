@@ -197,3 +197,20 @@ export function adminUpdateCategory(id, data) {
 export function adminDeleteCategory(id) {
   return del(`/admin/category/${id}`)
 }
+
+export function createWanted(data) { return post('/social/wanted', data) }
+export function getWantedList(params) { return get('/social/wanted/list', params) }
+export function setPriceAlert(data) { return post('/social/alert', data) }
+export function checkPriceAlert(bookId) { return get('/social/alert/check', { bookId }) }
+export function recordBrowse(data) { return post('/social/browse', data) }
+export function getBrowseHistory() { return get('/social/browse/list') }
+export function addRating(data) { return post('/social/rating', data) }
+export function getUserRatings(userId) { return get(`/social/rating/user/${userId}`) }
+
+export function proxyImage(url) {
+  if (!url) return ''
+  if (url.includes('doubanio.com') || url.includes('douban.com')) {
+    return `/api/image/proxy?url=${encodeURIComponent(url)}`
+  }
+  return url
+}

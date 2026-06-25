@@ -85,6 +85,7 @@
           </template>
         </el-table-column>
       </el-table>
+      <PaymentDialog v-model="showPayment" :order-id="payingOrder?.id" :amount="payingOrder?.amount" @success="onPaymentSuccess" />
       <div class="pagination-wrap" v-if="total > 0">
         <el-pagination
           v-model:current-page="page"
@@ -104,6 +105,7 @@
 import { ref, onMounted } from 'vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { getMyOrders, payOrder, shipOrder, confirmOrder, cancelOrder, completeOrder, refundOrder } from '@/api'
+import PaymentDialog from '@/components/PaymentDialog.vue'
 
 const activeTab = ref('buyer')
 const loading = ref(false)
@@ -113,6 +115,8 @@ const page = ref(1)
 const pageSize = ref(10)
 
 const defaultCover = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iODAiIHhtbG5zPSJodHRwOi8vd3d3LnczLm9yZy8yMDAwL3N2ZyI+PHJlY3Qgd2lkdGg9IjYwIiBoZWlnaHQ9IjgwIiBmaWxsPSIjZjBmMmY1Ii8+PHRleHQgeD0iMzAiIHk9IjQwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYzBjNGNjIiBmb250LXNpemU9IjEwIj7mmoLml6A8L3RleHQ+PC9zdmc+'
+const showPayment = ref(false)
+const payingOrder = ref(null)
 
 function getStatusType(status) {
   const map = { 0: 'warning', 1: 'primary', 2: 'success', 3: '', 4: '', 5: 'danger' }
@@ -143,18 +147,18 @@ function handleTabChange() {
 }
 
 async function handlePay(row) {
+  payingOrder.value = row
+  showPayment.value = true
+}
+
+async function onPaymentSuccess({ orderId }) {
   try {
-    await ElMessageBox.confirm(`确认支付 &yen;${row.amount}？`, '确认支付', {
-      confirmButtonText: '确认支付',
-      type: 'info'
-    })
-    await payOrder(row.id)
+    await payOrder(orderId)
     ElMessage.success('支付成功')
+    showPayment.value = false
     fetchOrders()
   } catch (error) {
-    if (error !== 'cancel') {
-      ElMessage.error(error.message || '支付失败')
-    }
+    ElMessage.error(error.message || '支付失败')
   }
 }
 
@@ -239,46 +243,28 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.orders-page {
-  max-width: 1100px;
-  margin: 0 auto;
-}
+.orders-page { max-width: 1100px; margin: 0 auto; }
 
 .orders-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .orders-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
-  margin-bottom: 16px;
+  font-size: 24px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+  margin-bottom: 20px;
 }
 
-.order-book {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-}
-
-.order-book-cover {
-  width: 45px;
-  height: 60px;
-  object-fit: cover;
-  border-radius: 4px;
-}
-
-.price-text {
-  color: #f56c6c;
-  font-weight: 600;
-}
-
-.pagination-wrap {
-  margin-top: 20px;
-  display: flex;
-  justify-content: center;
-}
+.order-book { display: flex; align-items: center; gap: 10px; }
+.order-book-cover { width: 45px; height: 60px; object-fit: cover; border-radius: 8px; }
+.price-text { font-weight: 700; background: var(--gradient-pink-purple); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+.pagination-wrap { margin-top: 24px; display: flex; justify-content: center; }
 </style>

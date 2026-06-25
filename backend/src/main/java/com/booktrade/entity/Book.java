@@ -11,7 +11,7 @@ import java.time.LocalDateTime;
  * 图书实体
  */
 @Data
-@TableName("tb_book")
+@TableName("book")
 public class Book {
 
     @TableId(type = IdType.AUTO)
@@ -55,6 +55,8 @@ public class Book {
 
     /** 浏览量 */
     private Integer viewCount;
+
+    private Integer allowSwap;
 
     /** 创建时间 */
     private LocalDateTime createTime;

@@ -70,6 +70,11 @@ const routes = [
         meta: { requiresAuth: true }
       },
       {
+        path: '/wanted',
+        name: 'Wanted',
+        component: () => import('@/views/Wanted.vue')
+      },
+      {
         path: '/admin/dashboard',
         name: 'AdminDashboard',
         component: () => import('@/views/admin/AdminDashboard.vue'),
@@ -91,6 +96,12 @@ const routes = [
         path: '/admin/orders',
         name: 'AdminOrders',
         component: () => import('@/views/admin/AdminOrders.vue'),
+        meta: { requiresAuth: true, requiresAdmin: true }
+      },
+      {
+        path: '/admin/categories',
+        name: 'AdminCategories',
+        component: () => import('@/views/admin/AdminCategories.vue'),
         meta: { requiresAuth: true, requiresAdmin: true }
       }
     ]

@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 收货地址实体
  */
 @Data
-@TableName("tb_address")
+@TableName("address")
 public class Address {
 
     @TableId(type = IdType.AUTO)

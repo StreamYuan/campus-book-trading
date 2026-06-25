@@ -1,5 +1,6 @@
 <template>
   <div class="admin-users-page">
+    <AdminNav />
     <div class="page-card">
       <h2 class="page-title">用户管理</h2>
       <div class="search-bar">
@@ -67,6 +68,7 @@ import { ref, onMounted } from 'vue'
 import { Search } from '@element-plus/icons-vue'
 import { ElMessage, ElMessageBox } from 'element-plus'
 import { adminGetUserList, adminUpdateUserStatus } from '@/api'
+import AdminNav from '@/components/AdminNav.vue'
 
 const loading = ref(false)
 const userList = ref([])
@@ -124,16 +126,20 @@ onMounted(() => {
 }
 
 .page-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 24px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  padding: 28px;
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .page-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
+  font-size: 24px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 20px;
 }
 

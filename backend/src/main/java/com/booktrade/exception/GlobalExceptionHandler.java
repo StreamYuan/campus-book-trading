@@ -26,6 +26,7 @@ public class GlobalExceptionHandler {
 
     @ExceptionHandler(Exception.class)
     public ResultVO<Void> handleException(Exception e) {
-        return ResultVO.error("服务器内部错误");
+        e.printStackTrace();
+        return ResultVO.error("服务器内部错误: " + e.getMessage());
     }
 }

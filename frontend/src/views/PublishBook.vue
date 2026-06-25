@@ -185,65 +185,43 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.publish-page {
-  max-width: 800px;
-  margin: 0 auto;
-}
+.publish-page { max-width: 800px; margin: 0 auto; }
 
 .publish-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 32px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  padding: 36px;
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .publish-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
+  font-size: 24px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 28px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 2px dashed var(--border-color);
 }
 
 .cover-upload {
-  border: 2px dashed #dcdfe6;
-  border-radius: 8px;
+  border: 3px dashed var(--purple-light) !important;
+  border-radius: var(--radius-md) !important;
   cursor: pointer;
-  width: 200px;
-  height: 260px;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  transition: border-color 0.3s;
+  width: 200px; height: 260px;
+  display: flex; flex-direction: column;
+  align-items: center; justify-content: center;
+  transition: all 0.3s ease;
   overflow: hidden;
+  background: var(--purple-bg);
 }
+.cover-upload:hover { border-color: var(--purple) !important; background: #fff; box-shadow: var(--shadow-pink); }
 
-.cover-upload:hover {
-  border-color: #409eff;
-}
-
-.cover-preview {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-}
-
-.cover-upload-icon {
-  font-size: 32px;
-  color: #c0c4cc;
-  margin-bottom: 8px;
-}
-
-.cover-upload-text {
-  font-size: 13px;
-  color: #c0c4cc;
-}
-
-.upload-tip {
-  font-size: 12px;
-  color: #999;
-  margin-top: 6px;
-}
+.cover-preview { width: 100%; height: 100%; object-fit: cover; }
+.cover-upload-icon { font-size: 36px; color: var(--purple-light); margin-bottom: 8px; }
+.cover-upload-text { font-size: 13px; color: var(--text-muted); font-weight: 600; }
+.upload-tip { font-size: 12px; color: var(--text-muted); margin-top: 6px; }
 </style>

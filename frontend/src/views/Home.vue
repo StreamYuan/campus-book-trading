@@ -2,83 +2,130 @@
   <div class="home-page">
     <div class="home-layout">
       <aside class="sidebar">
-        <div class="sidebar-card">
-          <h3 class="sidebar-title">图书分类</h3>
-          <el-menu class="category-menu" @select="handleCategorySelect">
-            <el-menu-item index="">
-              <el-icon><Grid /></el-icon>
-              <span>全部</span>
-            </el-menu-item>
-            <el-menu-item v-for="cat in categories" :key="cat.id" :index="String(cat.id)">
-              <el-icon><Folder /></el-icon>
-              <span>{{ cat.name }}</span>
-            </el-menu-item>
-          </el-menu>
-        </div>
-        <div class="sidebar-card">
-          <h3 class="sidebar-title">价格区间</h3>
-          <div class="price-filter">
-            <el-input-number v-model="priceMin" :min="0" placeholder="最低价" size="small" controls-position="right" />
-            <span class="price-sep">—</span>
-            <el-input-number v-model="priceMax" :min="0" placeholder="最高价" size="small" controls-position="right" />
+        <div class="sidebar-card sticker-border">
+          <div class="sidebar-card-header">
+            <span class="sidebar-icon">📂</span>
+            <h3 class="sidebar-title">图书分类</h3>
+          </div>
+          <div class="category-list">
+            <div
+              class="category-chip"
+              :class="{ active: categoryId === '' }"
+              @click="handleCategorySelect('')"
+            >
+              <span class="chip-emoji">📚</span> 全部
+            </div>
+            <div
+              v-for="cat in categories"
+              :key="cat.id"
+              class="category-chip"
+              :class="{ active: categoryId === String(cat.id) }"
+              @click="handleCategorySelect(String(cat.id))"
+            >
+              <span class="chip-emoji">{{ getCatEmoji(cat.id) }}</span>
+              {{ cat.name }}
+            </div>
           </div>
         </div>
+
         <div class="sidebar-card">
-          <h3 class="sidebar-title">成色</h3>
-          <el-select v-model="condition" placeholder="全部成色" clearable style="width: 100%">
-            <el-option label="全新" value="全新" />
-            <el-option label="几乎全新" value="几乎全新" />
-            <el-option label="良好" value="良好" />
-            <el-option label="一般" value="一般" />
-            <el-option label="较差" value="较差" />
+          <div class="sidebar-card-header">
+            <span class="sidebar-icon">💰</span>
+            <h3 class="sidebar-title">价格区间</h3>
+          </div>
+          <div class="price-filter">
+            <el-input-number v-model="priceMin" :min="0" placeholder="最低" size="small" controls-position="right" />
+            <span class="price-sep">—</span>
+            <el-input-number v-model="priceMax" :min="0" placeholder="最高" size="small" controls-position="right" />
+          </div>
+        </div>
+
+        <div class="sidebar-card">
+          <div class="sidebar-card-header">
+            <span class="sidebar-icon">✨</span>
+            <h3 class="sidebar-title">成色</h3>
+          </div>
+          <el-select v-model="condition" placeholder="全部成色" clearable style="width: 100%" size="small">
+            <el-option label="🆕 全新" value="全新" />
+            <el-option label="🌟 几乎全新" value="几乎全新" />
+            <el-option label="👍 良好" value="良好" />
+            <el-option label="👌 一般" value="一般" />
+            <el-option label="📝 较差" value="较差" />
           </el-select>
         </div>
-        <el-button type="primary" class="filter-btn" @click="handleFilter">筛选</el-button>
+
+        <button class="filter-btn" @click="handleFilter">
+          <span>🔍</span> 筛选
+        </button>
       </aside>
+
       <main class="main-content">
         <div class="content-header">
-          <el-input
-            v-model="keyword"
-            placeholder="搜索书名、作者..."
-            :prefix-icon="Search"
-            clearable
-            class="main-search"
-            @keyup.enter="handleSearch"
-          />
-          <el-select v-model="sortType" placeholder="排序" class="sort-select" @change="handleSort">
-            <el-option label="最新发布" value="time" />
-            <el-option label="价格从低到高" value="price_asc" />
-            <el-option label="价格从高到低" value="price_desc" />
-            <el-option label="最热门" value="hot" />
-          </el-select>
+          <div class="header-banner">
+            <div class="banner-text">
+              <h2 class="banner-title">发现你的下一本好书 <span class="banner-sparkle">✨</span></h2>
+              <p class="banner-sub">让闲置的书籍在校园里流转起来</p>
+            </div>
+            <div class="banner-mascot">
+              <span class="mascot-book">📖</span>
+              <span class="mascot-heart">💕</span>
+              <span class="mascot-book2">📘</span>
+            </div>
+          </div>
+          <div class="header-controls">
+            <el-input
+              v-model="keyword"
+              placeholder="搜索书名、作者..."
+              :prefix-icon="Search"
+              clearable
+              class="main-search"
+              size="large"
+              @keyup.enter="handleSearch"
+            />
+            <el-select v-model="sortType" placeholder="排序" class="sort-select" @change="handleSort">
+              <el-option label="🕐 最新发布" value="time" />
+              <el-option label="⬆️ 价格从低到高" value="price_asc" />
+              <el-option label="⬇️ 价格从高到低" value="price_desc" />
+              <el-option label="🔥 最热门" value="hot" />
+            </el-select>
+          </div>
         </div>
+
         <div class="book-grid" v-loading="loading">
           <div v-if="bookList.length === 0 && !loading" class="empty-state">
-            <el-empty description="暂无图书" />
+            <div class="empty-mascot">📭</div>
+            <p>还没有找到你想要的书籍</p>
+            <p class="empty-sub">去发布第一本书吧！</p>
           </div>
           <div
-            v-for="book in bookList"
+            v-for="(book, index) in bookList"
             :key="book.id"
-            class="book-card"
+            class="book-card hover-lift"
+            :style="{ animationDelay: index * 0.05 + 's' }"
             @click="$router.push(`/book/detail/${book.id}`)"
           >
             <div class="book-cover">
               <img :src="getBookCoverUrl(book)" :alt="book.bookName" />
-              <el-tag class="condition-tag" :type="getQualityType(book.quality)" size="small">
+              <span class="condition-badge" :class="'quality-' + book.quality">
                 {{ getQualityLabel(book.quality) }}
-              </el-tag>
+              </span>
+              <div class="cover-shine"></div>
             </div>
             <div class="book-info">
               <h4 class="book-title" :title="book.bookName">{{ book.bookName }}</h4>
-              <p class="book-author">{{ book.author }}</p>
-              <div class="book-price">
-                <span class="price-current">&yen;{{ book.sellPrice }}</span>
-                <span class="price-original" v-if="book.originalPrice">&yen;{{ book.originalPrice }}</span>
+              <p class="book-author">✍️ {{ book.author || '未知作者' }}</p>
+              <div class="book-price-row">
+                <span class="price-current">¥{{ book.sellPrice }}</span>
+                <span class="price-original" v-if="book.originalPrice">¥{{ book.originalPrice }}</span>
               </div>
-              <p class="book-seller">{{ book.sellerName }}</p>
+              <div class="book-meta">
+                <span class="meta-seller">👤 {{ book.sellerName }}</span>
+                <span class="meta-views">👁️ {{ book.viewCount || 0 }}</span>
+              </div>
             </div>
           </div>
         </div>
+
         <div class="pagination-wrap" v-if="total > 0">
           <el-pagination
             v-model:current-page="page"
@@ -98,9 +145,9 @@
 <script setup>
 import { ref, onMounted, watch } from 'vue'
 import { useRoute } from 'vue-router'
-import { Search, Grid, Folder } from '@element-plus/icons-vue'
+import { Search } from '@element-plus/icons-vue'
 import { getBookList, getCategoryList } from '@/api'
-import { proxyImageUrl, getBookCoverUrl } from '@/utils/image'
+import { getBookCoverUrl } from '@/utils/image'
 
 const route = useRoute()
 
@@ -117,11 +164,9 @@ const priceMax = ref(null)
 const condition = ref('')
 const sortType = ref('time')
 
-const defaultCover = 'data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI2MCIgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIj48cmVjdCB3aWR0aD0iMjAwIiBoZWlnaHQ9IjI2MCIgZmlsbD0iI2YwZjJmNSIvPjx0ZXh0IHg9IjEwMCIgeT0iMTMwIiB0ZXh0LWFuY2hvcj0ibWlkZGxlIiBmaWxsPSIjYzBjNGNjIiBmb250LXNpemU9IjE2Ij7mmoLml6DlsIHpnaI8L3RleHQ+PC9zdmc+'
-
-function getQualityType(quality) {
-  const map = { 1: 'success', 2: '', 3: 'warning', 4: 'warning', 5: 'danger' }
-  return map[quality] || 'info'
+function getCatEmoji(id) {
+  const map = { 1: '📐', 2: '💻', 3: '⌨️', 4: '🔤', 5: '📝', 6: '📚', 7: '🔧', 8: '📰' }
+  return map[id] || '📖'
 }
 
 function getQualityLabel(quality) {
@@ -137,17 +182,13 @@ function getQualityValue(label) {
 async function fetchBooks() {
   loading.value = true
   try {
-    const params = {
-      page: page.value,
-      size: pageSize.value
-    }
+    const params = { page: page.value, size: pageSize.value }
     if (keyword.value) params.keyword = keyword.value
     if (categoryId.value) params.categoryId = categoryId.value
     if (priceMin.value !== null && priceMin.value !== undefined) params.minPrice = priceMin.value
     if (priceMax.value !== null && priceMax.value !== undefined) params.maxPrice = priceMax.value
     if (condition.value) params.quality = getQualityValue(condition.value)
     if (sortType.value) params.sort = sortType.value
-
     const res = await getBookList(params)
     bookList.value = res.data.records || []
     total.value = res.data.total || 0
@@ -173,135 +214,135 @@ function handleCategorySelect(index) {
   fetchBooks()
 }
 
-function handleSearch() {
-  page.value = 1
-  fetchBooks()
-}
-
-function handleSort() {
-  page.value = 1
-  fetchBooks()
-}
-
-function handleFilter() {
-  page.value = 1
-  fetchBooks()
-}
+function handleSearch() { page.value = 1; fetchBooks() }
+function handleSort() { page.value = 1; fetchBooks() }
+function handleFilter() { page.value = 1; fetchBooks() }
 
 watch(() => route.query.keyword, (val) => {
-  if (val) {
-    keyword.value = val
-    page.value = 1
-    fetchBooks()
-  }
+  if (val) { keyword.value = val; page.value = 1; fetchBooks() }
 })
 
 onMounted(() => {
   fetchCategories()
-  if (route.query.keyword) {
-    keyword.value = route.query.keyword
-  }
+  if (route.query.keyword) keyword.value = route.query.keyword
   fetchBooks()
 })
 </script>
 
 <style scoped>
-.home-page {
-  min-height: calc(100vh - 200px);
-}
+.home-page { min-height: calc(100vh - 200px); }
+.home-layout { display: flex; gap: 24px; }
 
-.home-layout {
-  display: flex;
-  gap: 20px;
-}
-
-.sidebar {
-  width: 240px;
-  flex-shrink: 0;
-}
+/* ===== Sidebar ===== */
+.sidebar { width: 240px; flex-shrink: 0; display: flex; flex-direction: column; gap: 14px; }
 
 .sidebar-card {
-  background: #fff;
-  border-radius: 8px;
-  padding: 16px;
-  margin-bottom: 16px;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.8);
+  backdrop-filter: blur(12px);
+  border-radius: var(--radius-md);
+  padding: 18px;
+  border: 2px solid var(--border-color);
+  transition: all 0.3s ease;
 }
+.sidebar-card:hover { border-color: var(--purple-light); box-shadow: var(--shadow-sm); }
 
-.sidebar-title {
-  font-size: 15px;
-  font-weight: 600;
-  margin-bottom: 12px;
-  color: #333;
+.sidebar-card-header {
+  display: flex; align-items: center; gap: 8px; margin-bottom: 14px;
 }
+.sidebar-icon { font-size: 18px; }
+.sidebar-title { font-size: 15px; font-weight: 700; color: var(--text-primary); }
 
-.category-menu {
-  border-right: none;
-}
+.category-list { display: flex; flex-direction: column; gap: 6px; }
 
-.category-menu .el-menu-item {
-  height: 40px;
-  line-height: 40px;
+.category-chip {
+  display: flex; align-items: center; gap: 6px;
+  padding: 10px 14px;
+  border-radius: 12px;
+  font-size: 13px; font-weight: 600;
+  color: var(--text-secondary);
+  cursor: pointer;
+  transition: all 0.25s ease;
+  background: transparent;
 }
+.category-chip:hover { background: var(--purple-bg); color: var(--purple); transform: translateX(4px); }
+.category-chip.active {
+  background: var(--gradient-pink-purple);
+  color: #fff;
+  box-shadow: var(--shadow-pink);
+}
+.chip-emoji { font-size: 16px; }
 
-.price-filter {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-}
-
-.price-filter .el-input-number {
-  width: 90px;
-}
-
-.price-sep {
-  color: #999;
-}
+.price-filter { display: flex; align-items: center; gap: 8px; }
+.price-filter :deep(.el-input-number) { width: 85px; }
+.price-sep { color: var(--text-muted); font-weight: 600; }
 
 .filter-btn {
-  width: 100%;
-  margin-top: 4px;
+  width: 100%; padding: 12px;
+  background: var(--gradient-purple-cyan);
+  color: #fff; border: none;
+  border-radius: var(--radius-sm);
+  font-size: 15px; font-weight: 700;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  box-shadow: 0 4px 12px rgba(168, 85, 247, 0.25);
+  display: flex; align-items: center; justify-content: center; gap: 6px;
+}
+.filter-btn:hover { transform: translateY(-2px); box-shadow: 0 6px 20px rgba(168, 85, 247, 0.35); }
+
+/* ===== Main ===== */
+.main-content { flex: 1; min-width: 0; }
+
+.content-header { margin-bottom: 24px; }
+
+.header-banner {
+  background: linear-gradient(135deg, rgba(255,107,157,0.08), rgba(168,85,247,0.08), rgba(6,182,212,0.06));
+  border-radius: var(--radius-lg);
+  padding: 24px 28px;
+  margin-bottom: 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  border: 2px dashed var(--purple-light);
 }
 
-.main-content {
-  flex: 1;
-  min-width: 0;
+.banner-title {
+  font-size: 22px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
 }
+.banner-sparkle { animation: float 2s ease-in-out infinite; display: inline-block; }
+.banner-sub { font-size: 14px; color: var(--text-secondary); margin-top: 4px; }
 
-.content-header {
-  margin-bottom: 20px;
-  display: flex;
-  gap: 12px;
-  align-items: center;
-}
+.banner-mascot { display: flex; gap: 8px; font-size: 36px; }
+.mascot-book { animation: float 3s ease-in-out infinite; }
+.mascot-heart { animation: float 3s ease-in-out 0.5s infinite; }
+.mascot-book2 { animation: float 3s ease-in-out 1s infinite; }
 
-.main-search {
-  max-width: 400px;
-  flex: 1;
-}
+.header-controls { display: flex; gap: 12px; align-items: center; }
+.main-search { max-width: 420px; flex: 1; }
+.main-search :deep(.el-input__wrapper) { border-radius: 24px !important; }
+.sort-select { width: 180px; }
 
-.sort-select {
-  width: 160px;
-}
-
+/* ===== Book Grid ===== */
 .book-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: 16px;
+  gap: 18px;
 }
 
 .book-card {
   background: #fff;
-  border-radius: 8px;
+  border-radius: var(--radius-md);
   overflow: hidden;
   cursor: pointer;
-  transition: transform 0.2s, box-shadow 0.2s;
-  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.06);
+  border: 2px solid var(--border-color);
+  animation: slide-up 0.5s ease both;
+  transition: all 0.35s cubic-bezier(0.4, 0, 0.2, 1);
 }
-
 .book-card:hover {
-  transform: translateY(-4px);
-  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.12);
+  transform: translateY(-6px);
+  box-shadow: 0 12px 32px rgba(168, 85, 247, 0.15);
+  border-color: var(--purple-light);
 }
 
 .book-cover {
@@ -309,108 +350,82 @@ onMounted(() => {
   width: 100%;
   padding-top: 130%;
   overflow: hidden;
-  background: #f0f2f5;
+  background: linear-gradient(135deg, #fce4ec, #f3e5f5);
 }
-
 .book-cover img {
-  position: absolute;
-  top: 0;
-  left: 0;
-  width: 100%;
-  height: 100%;
+  position: absolute; top: 0; left: 0;
+  width: 100%; height: 100%;
   object-fit: cover;
+  transition: transform 0.4s ease;
 }
+.book-card:hover .book-cover img { transform: scale(1.06); }
 
-.condition-tag {
-  position: absolute;
-  top: 8px;
-  right: 8px;
+.cover-shine {
+  position: absolute; top: 0; left: -100%;
+  width: 60%; height: 100%;
+  background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+  transform: skewX(-20deg);
+  transition: left 0.6s ease;
 }
+.book-card:hover .cover-shine { left: 120%; }
 
-.book-info {
-  padding: 12px;
+.condition-badge {
+  position: absolute; top: 10px; right: 10px;
+  padding: 4px 12px;
+  border-radius: 20px;
+  font-size: 11px; font-weight: 700;
+  color: #fff;
+  backdrop-filter: blur(8px);
 }
+.quality-1 { background: var(--gradient-cyan-mint); }
+.quality-2 { background: linear-gradient(135deg, #06B6D4, #3B82F6); }
+.quality-3 { background: var(--gradient-yellow-orange); }
+.quality-4 { background: linear-gradient(135deg, #F97316, #EF4444); }
+.quality-5 { background: linear-gradient(135deg, #EF4444, #991B1B); }
 
+.book-info { padding: 14px; }
 .book-title {
-  font-size: 14px;
-  font-weight: 600;
-  color: #333;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+  font-size: 14px; font-weight: 700;
+  color: var(--text-primary);
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
   margin-bottom: 4px;
 }
+.book-author { font-size: 12px; color: var(--text-muted); margin-bottom: 10px; }
 
-.book-author {
-  font-size: 12px;
-  color: #999;
-  margin-bottom: 8px;
+.book-price-row {
+  display: flex; align-items: baseline; gap: 8px; margin-bottom: 8px;
 }
-
-.book-price {
-  display: flex;
-  align-items: baseline;
-  gap: 8px;
-  margin-bottom: 4px;
-}
-
 .price-current {
-  font-size: 18px;
-  font-weight: 700;
-  color: #f56c6c;
+  font-size: 20px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.price-original { font-size: 12px; color: var(--text-muted); text-decoration: line-through; }
+
+.book-meta {
+  display: flex; justify-content: space-between;
+  font-size: 11px; color: var(--text-muted);
 }
 
-.price-original {
-  font-size: 12px;
-  color: #c0c4cc;
-  text-decoration: line-through;
-}
-
-.book-seller {
-  font-size: 12px;
-  color: #999;
-}
-
-.pagination-wrap {
-  margin-top: 24px;
-  display: flex;
-  justify-content: center;
-}
-
+/* ===== Empty ===== */
 .empty-state {
   grid-column: 1 / -1;
-  padding: 60px 0;
+  text-align: center; padding: 80px 0;
+  color: var(--text-muted);
 }
+.empty-mascot { font-size: 64px; margin-bottom: 16px; animation: float 3s ease-in-out infinite; }
+.empty-sub { font-size: 13px; margin-top: 8px; }
 
-@media (max-width: 1200px) {
-  .book-grid {
-    grid-template-columns: repeat(3, 1fr);
-  }
-}
+.pagination-wrap { margin-top: 28px; display: flex; justify-content: center; }
 
+@media (max-width: 1200px) { .book-grid { grid-template-columns: repeat(3, 1fr); } }
 @media (max-width: 900px) {
-  .home-layout {
-    flex-direction: column;
-  }
-  .sidebar {
-    width: 100%;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-  .sidebar-card {
-    flex: 1;
-    min-width: 200px;
-    margin-bottom: 0;
-  }
-  .book-grid {
-    grid-template-columns: repeat(2, 1fr);
-  }
+  .home-layout { flex-direction: column; }
+  .sidebar { width: 100%; flex-direction: row; flex-wrap: wrap; }
+  .sidebar-card { flex: 1; min-width: 180px; }
+  .book-grid { grid-template-columns: repeat(2, 1fr); }
 }
-
-@media (max-width: 600px) {
-  .book-grid {
-    grid-template-columns: 1fr;
-  }
-}
+@media (max-width: 600px) { .book-grid { grid-template-columns: 1fr; } }
 </style>

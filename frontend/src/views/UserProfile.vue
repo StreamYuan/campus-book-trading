@@ -177,66 +177,59 @@ onMounted(() => {
 </script>
 
 <style scoped>
-.profile-page {
-  max-width: 800px;
-  margin: 0 auto;
-}
+.profile-page { max-width: 800px; margin: 0 auto; }
 
 .profile-card {
-  background: #fff;
-  border-radius: 12px;
-  padding: 32px;
-  box-shadow: 0 2px 12px rgba(0, 0, 0, 0.06);
+  background: rgba(255,255,255,0.85);
+  backdrop-filter: blur(16px);
+  border-radius: var(--radius-xl);
+  padding: 36px;
+  border: 2px solid var(--border-color);
+  box-shadow: var(--shadow-md);
 }
 
 .profile-title {
-  font-size: 22px;
-  font-weight: 600;
-  color: #333;
+  font-size: 24px; font-weight: 800;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 24px;
   padding-bottom: 16px;
-  border-bottom: 1px solid #ebeef5;
+  border-bottom: 2px dashed var(--border-color);
 }
 
 .profile-header {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-bottom: 28px;
-  padding-bottom: 20px;
-  border-bottom: 1px solid #f0f0f0;
+  display: flex; align-items: center; gap: 24px;
+  margin-bottom: 28px; padding: 24px;
+  background: linear-gradient(135deg, var(--purple-bg), var(--pink-bg));
+  border-radius: var(--radius-md);
 }
 
-.avatar-section {
-  position: relative;
-}
+.avatar-section { position: relative; }
+.avatar-section :deep(.el-avatar) { border: 3px solid var(--purple-light); box-shadow: var(--shadow-pink); }
 
 .avatar-upload {
-  position: absolute;
-  bottom: -4px;
-  right: -4px;
+  position: absolute; bottom: -4px; right: -4px;
 }
-
-.avatar-upload .el-button {
-  width: 28px;
-  height: 28px;
-  font-size: 16px;
+.avatar-upload :deep(.el-button) {
+  width: 30px; height: 30px; font-size: 16px;
+  background: var(--gradient-pink-purple) !important;
+  border: 2px solid #fff !important;
 }
 
 .profile-info h3 {
-  font-size: 18px;
-  font-weight: 600;
-  color: #333;
+  font-size: 20px; font-weight: 700;
+  background: var(--gradient-pink-purple);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
   margin-bottom: 8px;
 }
+.profile-info p { font-size: 14px; color: var(--text-secondary); margin-bottom: 4px; }
 
-.profile-info p {
-  font-size: 14px;
-  color: #999;
-  margin-bottom: 4px;
-}
-
-.profile-tabs {
-  margin-top: 8px;
-}
+.profile-tabs { margin-top: 8px; }
+.profile-tabs :deep(.el-tabs__item) { font-weight: 600 !important; }
+.profile-tabs :deep(.el-tabs__active-bar) { background: var(--gradient-pink-purple) !important; }
+.profile-tabs :deep(.el-tabs__item.is-active) { color: var(--purple) !important; }
 </style>

@@ -1,5 +1,6 @@
 <template>
   <div class="dashboard-page">
+    <AdminNav />
     <h2 class="page-title">管理员仪表盘</h2>
     <el-row :gutter="20" class="stat-row">
       <el-col :span="6">
@@ -103,6 +104,7 @@
 import { ref, reactive, onMounted } from 'vue'
 import { User, Notebook, Document, TrendCharts, DataAnalysis, Money, Coin } from '@element-plus/icons-vue'
 import { adminGetStatistics } from '@/api'
+import AdminNav from '@/components/AdminNav.vue'
 
 const statistics = reactive({
   totalUsers: 0,
@@ -147,8 +149,11 @@ onMounted(() => {
 }
 
 .stat-card {
-  border-radius: 12px;
+  border-radius: var(--radius-md);
+  border: 2px solid var(--border-color);
+  transition: all 0.3s ease;
 }
+.stat-card:hover { box-shadow: var(--shadow-md); border-color: var(--purple-light); transform: translateY(-2px); }
 
 .stat-content {
   display: flex;

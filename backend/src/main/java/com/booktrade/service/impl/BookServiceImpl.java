@@ -43,7 +43,7 @@ public class BookServiceImpl implements BookService {
         book.setQuality(dto.getQuality());
         book.setCoverImg(dto.getCoverImg());
         book.setDescription(dto.getDescription());
-        book.setStatus(0); // 待审核
+        book.setStatus(1);
         book.setViewCount(0);
         book.setCreateTime(LocalDateTime.now());
         book.setUpdateTime(LocalDateTime.now());

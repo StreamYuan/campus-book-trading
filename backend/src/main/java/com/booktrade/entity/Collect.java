@@ -10,7 +10,7 @@ import java.time.LocalDateTime;
  * 收藏实体
  */
 @Data
-@TableName("tb_collect")
+@TableName("collect")
 public class Collect {
 
     @TableId(type = IdType.AUTO)

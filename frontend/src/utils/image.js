@@ -1,14 +1,18 @@
 export function proxyImageUrl(url) {
   if (!url) return ''
-  if (url.startsWith('http')) {
+  if (url.includes('doubanio.com') || url.includes('douban.com')) {
     return '/api/image/proxy?url=' + encodeURIComponent(url)
   }
   return url
 }
 
 export function getBookCoverUrl(book) {
-  if (book.coverImg && book.coverImg.startsWith('/api/file/')) {
+  if (!book) return ''
+  if (book.coverImg) {
+    if (book.coverImg.startsWith('/api/file/')) return book.coverImg
+    if (book.coverImg.startsWith('http')) return proxyImageUrl(book.coverImg)
     return book.coverImg
   }
-  return '/api/book/cover/' + book.id
+  const title = encodeURIComponent(book.bookName || '')
+  return `/api/book/cover/${book.id}?title=${title}`
 }
